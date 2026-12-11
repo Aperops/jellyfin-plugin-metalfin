@@ -1,0 +1,45 @@
+name: Device Compatibility Report
+description: Share verified Main 10 / HDR10 / HLG playback results for a client device
+title: "[Device]: "
+labels: ["compatibility"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Help expand the verified client/device compatibility list. Please redact real DeviceId serials or private server details.
+  - type: input
+    id: device_model
+    attributes:
+      label: Device Model & OS
+      placeholder: e.g. Android 15 phone / Apple TV / Tablet
+    validations:
+      required: true
+  - type: input
+    id: client_app
+    attributes:
+      label: Client App & Version
+      placeholder: e.g. Hills Android 1.11.0
+    validations:
+      required: true
+  - type: dropdown
+    id: modes_tested
+    attributes:
+      label: Modes Tested
+      multiple: true
+      options:
+        - sdr8 (H.264 High 8-bit)
+        - sdr10 (HEVC Main 10 SDR)
+        - pq10 (HEVC Main 10 HDR10)
+        - hlg10 (HEVC Main 10 HLG)
+        - sdr8_to_sdr10 (8-bit -> Main 10 SDR)
+        - sdr8_to_pq10 (8-bit SDR -> HDR10)
+        - sdr10_to_pq10 (10-bit SDR -> HDR10)
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Playback Behavior & VerifiedMain10Devices Notes
+      description: Did native profile negotiation work automatically, or did you add a VerifiedMain10Devices entry? Any seek/replay/HDR tone issues?
+    validations:
+      required: true

@@ -1,0 +1,14 @@
+{
+  "category": "General",
+  "description": "On-demand Apple Silicon frame interpolation, Metal/MetalFX upscaling, seek previews, and optional BT.709 SDR conversion to 10-bit HEVC Main 10 or BT.2020/PQ HDR10 for Jellyfin 12.4+.",
+  "guid": "13788adf-44ce-459a-a2c4-5b850dfb5c84",
+  "name": "MetalFin",
+  "overview": "Real-time 480p->720p and 720p->1080p upscaling with 60/59.94 fps interpolation and range-aware playback negotiation on macOS Apple Silicon.",
+  "owner": "Aperops",
+  "targetAbi": "12.4.0.0",
+  "timestamp": "2026-12-11T00:00:00Z",
+  "version": "0.5.0.1",
+  "status": "Active",
+  "autoUpdate": false,
+  "assemblies": ["Jellyfin.Plugin.MetalFin.dll"]
+}

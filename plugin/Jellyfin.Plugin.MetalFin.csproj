@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <Version>0.5.0.1</Version>
+    <JellyfinAssemblyPath Condition="'$(JellyfinAssemblyPath)' == ''">/Applications/Jellyfin.app/Contents/MacOS</JellyfinAssemblyPath>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <Reference Include="Jellyfin.Api" HintPath="$(JellyfinAssemblyPath)/Jellyfin.Api.dll" Private="false" />
+    <Reference Include="Jellyfin.Data" HintPath="$(JellyfinAssemblyPath)/Jellyfin.Data.dll" Private="false" />
+    <Reference Include="Jellyfin.Database.Implementations" HintPath="$(JellyfinAssemblyPath)/Jellyfin.Database.Implementations.dll" Private="false" />
+    <Reference Include="MediaBrowser.Common" HintPath="$(JellyfinAssemblyPath)/MediaBrowser.Common.dll" Private="false" />
+    <Reference Include="MediaBrowser.Controller" HintPath="$(JellyfinAssemblyPath)/MediaBrowser.Controller.dll" Private="false" />
+    <Reference Include="MediaBrowser.Model" HintPath="$(JellyfinAssemblyPath)/MediaBrowser.Model.dll" Private="false" />
+  </ItemGroup>
+</Project>

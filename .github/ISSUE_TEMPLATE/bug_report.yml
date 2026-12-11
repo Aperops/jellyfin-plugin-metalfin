@@ -1,0 +1,58 @@
+name: Bug Report
+description: Report a bug, playback failure, or crash on Apple Silicon / Jellyfin 12.4+
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please share sanitized technical details only. Redact server domains, IPs, tokens, user IDs, and media titles before submitting.
+  - type: input
+    id: plugin_version
+    attributes:
+      label: Plugin Version
+      placeholder: e.g. 0.5.0.1
+    validations:
+      required: true
+  - type: input
+    id: macos_hardware
+    attributes:
+      label: Mac Hardware & macOS Version
+      placeholder: e.g. Apple M4, macOS 26.x / 27.x
+    validations:
+      required: true
+  - type: input
+    id: jellyfin_version
+    attributes:
+      label: Jellyfin Server Version
+      placeholder: e.g. 12.4.0
+    validations:
+      required: true
+  - type: input
+    id: client_info
+    attributes:
+      label: Client App & Version
+      placeholder: e.g. Hills Android 1.11.0
+    validations:
+      required: true
+  - type: textarea
+    id: source_media
+    attributes:
+      label: Source Video Properties (Sanitized)
+      description: Resolution, fps, codec, bit depth, color primaries/transfer/matrix, chroma location, subtitles enabled or not.
+      placeholder: e.g. 720p 29.97fps HEVC 10-bit BT.2020/PQ, no subtitles
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Steps to reproduce, expected behavior, and observed behavior.
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant Jellyfin Server Logs (Redacted)
+      description: Paste relevant lines (e.g. Prepared / Serving first verified segment / errors) with private paths removed.
+      render: text

@@ -1,0 +1,21 @@
+[
+  {
+    "guid": "13788adf-44ce-459a-a2c4-5b850dfb5c84",
+    "name": "MetalFin",
+    "description": "On-demand Apple Silicon server-side plugin for Jellyfin 12.4+: real-time 480p->720p and 720p->1080p MetalFX/Metal upscaling, 60/59.94 fps motion-compensated frame interpolation, 8-bit to 10-bit HEVC Main 10, optional BT.709 SDR to BT.2020/PQ HDR10 conversion, native HDR10/HLG preservation, and on-demand trickplay thumbnails.",
+    "overview": "Real-time 480p->720p / 720p->1080p upscaling, 60 fps interpolation, Main 10 & SDR->HDR10 on Apple Silicon.",
+    "owner": "Aperops",
+    "category": "General",
+    "imageUrl": "https://raw.githubusercontent.com/Aperops/jellyfin-plugin-metalfin/main/assets/logo.png",
+    "versions": [
+      {
+        "version": "0.5.0.1",
+        "changelog": "Fix macOS LaunchServices process-group crash on seek/stop/cancellation, add authenticated same-page HLS replay offers, and introduce opt-in BT.709 SDR to Main 10 / BT.2020 PQ HDR10 conversion.",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://github.com/Aperops/jellyfin-plugin-metalfin/releases/download/v0.5.0.1/MetalFin-0.5.0.1-macos-arm64.zip",
+        "checksum": "57d62b1e732a7cd8f3d3c6db446fb204",
+        "timestamp": "2026-12-11T07:32:00Z"
+      }
+    ]
+  }
+]
