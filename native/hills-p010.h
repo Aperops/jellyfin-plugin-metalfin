@@ -8,7 +8,7 @@ typedef NS_ENUM(NSUInteger, HillsP010FrameRelation) {
 };
 
 @interface HillsP010Processor : NSObject
-- (instancetype)initWithWidth:(int)width height:(int)height topLeft:(BOOL)topLeft;
+- (instancetype)initWithWidth:(int)width height:(int)height topLeft:(BOOL)topLeft nv12:(BOOL)nv12;
 - (HillsP010FrameRelation)comparePrevious:(CVPixelBufferRef)previous next:(CVPixelBufferRef)next;
 - (void)interpolatePrevious:(CVPixelBufferRef)previous next:(CVPixelBufferRef)next
                destinations:(CVPixelBufferRef *)destinations phases:(NSArray<NSNumber *> *)phases;

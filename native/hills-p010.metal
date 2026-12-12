@@ -14,7 +14,7 @@ kernel void warpPlane(texture2d<float, access::sample> previous [[texture(0)]],
                       texture2d<float, access::sample> backward [[texture(3)]],
                       texture2d<float, access::write> output [[texture(4)]],
                       constant float &phase [[buffer(0)]], constant uint &plane [[buffer(1)]],
-                      constant uint &topLeft [[buffer(2)]],
+                      constant uint &topLeft [[buffer(2)]], constant uint &is8Bit [[buffer(3)]],
                       uint2 grid [[thread_position_in_grid]]) {
     if (grid.x >= output.get_width() || grid.y >= output.get_height()) return;
     float2 pos = float2(grid) + 0.5f;
@@ -36,7 +36,8 @@ kernel void warpPlane(texture2d<float, access::sample> previous [[texture(0)]],
     float errorB = length(r + forward.sample(linearPixels, (b + r) * 0.0625f).rg);
     float weightA = (1.0f - phase) / (1.0f + errorA * errorA);
     float weightB = phase / (1.0f + errorB * errorB);
-    output.write(pack10(mix(first, second, weightB / (weightA + weightB))), grid);
+    float4 blended = mix(first, second, weightB / (weightA + weightB));
+    output.write(is8Bit ? blended : pack10(blended), grid);
 }
 
 float4 cubicWeights(float t) {

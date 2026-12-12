@@ -1,5 +1,7 @@
+using System.Globalization;
 using Jellyfin.Api.Controllers;
 using Jellyfin.Api.Extensions;
+using Jellyfin.Data.Enums;
 using Jellyfin.Database.Implementations.Entities;
 using MediaBrowser.Controller.Entities;
 using MediaBrowser.Controller.Library;
@@ -139,13 +141,59 @@ public sealed class NativeTrickplay(SessionStore store, ThumbnailAccess access, 
 
         var version = sourceId == item.Id ? item : access.GetPlayableItem(sourceId, user);
         var video = source.MediaStreams.FirstOrDefault(stream => stream.Type == MediaStreamType.Video && !stream.IsExternal);
-        if (version is null || !string.Equals(version.Path, path, StringComparison.Ordinal) || video is null || video.Rotation is not (null or 0)
-            || EnhancePlaybackInfo.GetVideoMode(video) is not { } mode || EnhancePlaybackInfo.FindInputRate(video) is null
-            || EnhancePlaybackInfo.GetDimensions(video) is not { } dimensions
+        if (version is null || !string.Equals(version.Path, path, StringComparison.Ordinal)
+            || video is not { Width: > 0 and var width, Height: > 0 and var height }
+            || (long)width * height > 16_777_216
+            || (video.Rotation ?? 0) % 90 != 0
+            || GetPreviewMode(video) is not { } mode
             || (mode != "sdr8" && store.ThumbnailColorWasRejected(path, version.DateModified, video.Index, mode)))
             return null;
 
+        double displayWidth = width;
+        double displayHeight = height;
+        if (video.IsAnamorphic == true && TryParseAspectRatio(video.AspectRatio, out var ratio))
+            displayWidth = displayHeight * ratio;
+        if (Math.Abs(video.Rotation ?? 0) % 180 == 90)
+            (displayWidth, displayHeight) = (displayHeight, displayWidth);
+
         return new PreviewSource(sourceId, path, video.Index, mode, runtime,
-            PlaybackSession.GetPreviewHeight(dimensions.OutputWidth, dimensions.OutputHeight));
+            PlaybackSession.GetPreviewHeight(displayWidth, displayHeight));
+    }
+
+    private static string? GetPreviewMode(MediaStream video)
+    {
+        if (EnhancePlaybackInfo.GetVideoMode(video) is { } exact)
+            return exact;
+
+        if (video.DvProfile.HasValue || video.DvVersionMajor.HasValue || video.RpuPresentFlag == 1
+            || video.ElPresentFlag == 1 || video.Hdr10PlusPresentFlag == true)
+            return null;
+
+        if (video.VideoRangeType is VideoRangeType.SDR or VideoRangeType.Unknown
+            && video.ColorTransfer is not ("smpte2084" or "arib-std-b67"))
+            return "sdr8";
+
+        return null;
+    }
+
+    private static bool TryParseAspectRatio(string? text, out double ratio)
+    {
+        ratio = 0;
+        if (string.IsNullOrWhiteSpace(text)) return false;
+        var colon = text.IndexOf(':', StringComparison.Ordinal);
+        if (colon > 0)
+        {
+            if (double.TryParse(text.AsSpan(0, colon), NumberStyles.Float, CultureInfo.InvariantCulture, out var num)
+                && double.TryParse(text.AsSpan(colon + 1), NumberStyles.Float, CultureInfo.InvariantCulture, out var den)
+                && den > 0)
+            {
+                ratio = num / den;
+                return ratio is > 0.1 and < 10.0;
+            }
+            return false;
+        }
+
+        return double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out ratio)
+            && ratio is > 0.1 and < 10.0;
     }
 }

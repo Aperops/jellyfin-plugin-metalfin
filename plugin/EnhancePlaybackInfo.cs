@@ -366,13 +366,18 @@ public sealed class EnhancePlaybackInfo(
             };
         }
 
-        if (video.IsAnamorphic != false || video.Height is not (480 or 720)
-            || width > (video.Height == 480 ? 854 : 1280))
+        if (video.IsAnamorphic != false || video.Height is not (480 or 720 or 1080)
+            || width > (video.Height switch { 480 => 854, 720 => 1280, _ => 1920 }))
         {
             return null;
         }
 
         var height = video.Height.Value;
+        if (height == 1080)
+        {
+            return (width, 1080, width, 1080);
+        }
+
         var outputWidth = width == 854 && height == 480 ? 1280 : (int)(2 * Math.Round(width * 0.75));
         return (width, height, outputWidth, height * 3 / 2);
     }

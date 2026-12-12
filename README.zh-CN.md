@@ -2,15 +2,16 @@
 
 [English](README.md) | [简体中文](README.zh-CN.md)
 
-**MetalFin（金属水母）** 是一款专为 **Apple Silicon Mac** 打造的 **Jellyfin 12.4+** 按需服务端实时视频增强插件。当已授权客户端点播符合条件的 480p / 720p 本地视频时，插件通过 **Metal / MetalFX 实时超分**、**60/59.94 fps 运动补偿插帧**、**10-bit HEVC Main 10 硬编码**、可选 **BT.709 SDR → BT.2020/PQ HDR10 转换**以及**按需进度条缩略图**提升播放体验，且**无需预先转码占用整片磁盘空间**。
+**MetalFin（金属水母）** 是一款专为 **Apple Silicon Mac** 打造的 **Jellyfin 12.4+** 按需服务端实时视频增强插件。当已授权客户端点播符合条件的 480p / 720p / 1080p 本地视频时，插件通过 **Metal / MetalFX 实时超分**、**60/59.94 fps 运动补偿插帧**、**10-bit HEVC Main 10 硬编码**、可选 **BT.709 SDR → BT.2020/PQ HDR10 转换**以及全库可用的**按需进度条缩略图**提升播放体验，且**无需预先转码占用整片磁盘空间**。
 
 ---
 
 ## 核心特性
 
-- **实时空间超分**：
+- **实时空间超分与 1080p 原生插帧**：
   - `480p`（`<= 854×480` 或变形 `704/720×480` 4:3 / 16:9）→ `720p`（宽屏 `1280×720` / 4:3 `960×720`）。
   - `720p`（`<= 1280×720`）→ `1080p`（`1920×1080`）。
+  - `1080p`（`<= 1920×1080` 逐行片源）→ `1080p`（1:1 原生分辨率 60/59.94 fps 插帧、不做放大；非 2 倍帧率的 8-bit 片源改用 VideoToolbox 双向运动估计与 Metal NV12 光流 Warp，确保超实时速度）。
   - 8-bit 管线调用 Apple VideoToolbox 低延迟超分（不可用时回退 MetalFX 空间缩放）；10-bit P010 管线在 Metal 中执行边缘导向三次插值放大（`hills-p010.metal`）。
 - **运动补偿插帧（24/25/30 → 60 fps）**：
   - `23.976` / `29.97` fps → `59.94` fps（`60000/1001`）。
@@ -23,7 +24,7 @@
 - **零整片预转码 & 秒级拖动/同页重播**：
   - 按实际 HLS 分片 GET 请求实时生成 60 帧（约 1 秒 / 1.001 秒）MPEG-TS 分片（最多 3 片连续预读），每个会话缓存上限 **3 个分片**（位于 `<JellyfinCacheDir>/metalfin-v1`），停播或空闲 3 分钟自动清理。
   - 通过鉴权入口 `/MetalFin/start/{offerId}/master.m3u8` 支持详情页同页直接重播，消除旧票据重试等待；已停播旧票据立即返回 `404`。
-  - 按需生成 320px 宽 JPEG 拖动缩略图（每 10 秒一帧），不提前扫库生图。
+  - 为缺乏库内预生成 Trickplay 的任意合规本地非 `.strm` 片源（含 `1080p`、`59.94/60 fps`、`1440p`、4K 及各类非常规宽高比/旋转片源，像素数 `<= 16.7M`，排除杜比视界 / HDR10+）按需生成 320px 宽 JPEG 拖动缩略图（每 10 秒一帧），不提前扫库生图。
 - **安全回退原生播放**：
   - 遇到 Dolby Vision、HDR10+、隔行扫描、不支持的分辨率/帧率、色彩标签缺失/冲突、启用了字幕或仅接受 fMP4 的客户端时，自动交还 Jellyfin 原生播放路径。
 
@@ -51,16 +52,16 @@
      ```
      https://raw.githubusercontent.com/Aperops/jellyfin-plugin-metalfin/main/manifest.json
      ```
-3. 切换到 **目录（Catalog）**，在 **General** 分类下找到 **MetalFin**，点击安装 `0.5.0.1`。
+3. 切换到 **目录（Catalog）**，在 **General** 分类下找到 **MetalFin**，点击安装 `0.5.1.0`。
 4. 重启 **Jellyfin.app**。
 
 ### 方式二：手动下载 ZIP 安装
 
-1. 前往 [GitHub Releases](https://github.com/Aperops/jellyfin-plugin-metalfin/releases) 下载 `MetalFin-0.5.0.1-macos-arm64.zip`。
+1. 前往 [GitHub Releases](https://github.com/Aperops/jellyfin-plugin-metalfin/releases) 下载 `MetalFin-0.5.1.0-macos-arm64.zip`。
 2. 解压到 Jellyfin 插件目录：
    ```sh
-   mkdir -p "$HOME/Library/Application Support/jellyfin/plugins/MetalFin_0.5.0.1"
-   unzip MetalFin-0.5.0.1-macos-arm64.zip -d "$HOME/Library/Application Support/jellyfin/plugins/MetalFin_0.5.0.1"
+   mkdir -p "$HOME/Library/Application Support/jellyfin/plugins/MetalFin_0.5.1.0"
+   unzip MetalFin-0.5.1.0-macos-arm64.zip -d "$HOME/Library/Application Support/jellyfin/plugins/MetalFin_0.5.1.0"
    ```
 3. 确认 `native/jellyfin-metalfin-vt` 具有可执行权限（`chmod +x`），然后重启 **Jellyfin.app**。
 

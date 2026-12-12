@@ -19,7 +19,10 @@ internal sealed partial class PlaybackSession
     public int PreviewHeight => GetPreviewHeight(Request.OutputWidth, Request.OutputHeight);
 
     internal static int GetPreviewHeight(int width, int height)
-        => Math.Clamp(2 * (int)Math.Round(PreviewWidth * (double)height / (2 * width),
+        => GetPreviewHeight((double)width, height);
+
+    internal static int GetPreviewHeight(double width, double height)
+        => Math.Clamp(2 * (int)Math.Round(PreviewWidth * height / (2 * width),
             MidpointRounding.AwayFromZero), 2, 640);
 
     private sealed class ThumbnailJob

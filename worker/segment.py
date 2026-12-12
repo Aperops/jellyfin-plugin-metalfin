@@ -614,7 +614,7 @@ def check_capability(args):
     if not 1 <= fps <= outfps <= 60:
         raise ValueError("invalid capability frame rates")
     segment = (outfps / fps).numerator
-    if not (1 <= segment <= 60 and 2 <= args.width <= 1280 and 2 <= args.height <= 720):
+    if not (1 <= segment <= 60 and 2 <= args.width <= 1920 and 2 <= args.height <= 1080):
         raise ValueError("unsupported capability geometry or rates")
     with tempfile.TemporaryDirectory(prefix="metalfin-capability-") as folder:
         raw = Path(folder) / "calibration.raw"

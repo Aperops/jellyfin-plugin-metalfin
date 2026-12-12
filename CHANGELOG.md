@@ -2,6 +2,12 @@
 
 All notable changes to **MetalFin** are documented in this file.
 
+## [0.5.1.0] - 2026-12-12
+
+### Added
+- **Native-Resolution 1080p Frame Interpolation (`1920x1080 -> 1920x1080` at `59.94/60 fps`)**: Enabled progressive square-pixel `1080p` playback enhancement across `23.976/24/25/29.97/30 fps` (`sdr8`, `sdr8_to_sdr10`, `sdr8_to_pq10`, and native 10-bit `sdr10`/`pq10`/`hlg10`). Skips spatial upscaling (`MTLBlitCommandEncoder` for P010; zero-scale path for 8-bit SDR), and uses VideoToolbox bidirectional motion estimation + Metal NV12 optical-flow warp (`hills-p010.metal`) for non-2x 8-bit 1080p cadences (`23.976/24/25 fps`) to keep all 1080p modes above real-time speed.
+- **Broad On-Demand Seek-Bar Previews (`NativeTrickplay`)**: Decoupled on-demand 320px JPEG seek preview eligibility from enhancement dimensions and input frame rates so eligible local videos lacking static Jellyfin Trickplay (including `1080p`, `59.94/60 fps`, `842x472`, `1440p`, 4K, untagged 10-bit SDR, anamorphic, and rotated streams) receive seek previews.
+
 ## [0.5.0.1] - 2026-12-11
 
 ### Fixed

@@ -157,10 +157,9 @@ static Options options(int argc, char **argv) {
     if (result.chromaLocation && result.mode == SDR8) fail(2, "--chroma-location requires a 10-bit mode");
     int aspectDelta = abs(result.width * result.outHeight - result.height * result.outWidth);
     if (result.outWidth < result.width || result.outHeight < result.height ||
-        (result.outWidth == result.width && result.outHeight == result.height) ||
         result.outWidth > 2 * result.width || result.outHeight > 2 * result.height ||
         aspectDelta > MAX(result.width, result.height)) {
-        fail(2, "output must upscale the input by up to 2x and preserve aspect ratio within one pixel");
+        fail(2, "output must keep or upscale the input by up to 2x and preserve aspect ratio within one pixel");
     }
 
     uint64_t inputPeriod = (uint64_t)result.inRate.denominator * result.outRate.numerator;
@@ -390,6 +389,7 @@ typedef struct {
     uint64_t scaledFrames;
     __strong HillsHEVCEncoder *hevc;
     CGColorSpaceRef bt709;
+    BOOL passthrough;
 } Upscaler;
 
 static id<MTLTexture> privateTexture(id<MTLDevice> device, int width, int height, MTLTextureUsage usage) {
@@ -468,13 +468,22 @@ static VTLowLatencySuperResolutionScalerConfiguration *nativeScaleConfig(int wid
     return nil;
 }
 
-static void initializeUpscaler(Upscaler *scaler, Options opts) {
+static void initializeUpscaler(Upscaler *scaler, Options opts, BOOL useMetalNV12) {
+    scaler->passthrough = (opts.outWidth == opts.width && opts.outHeight == opts.height);
     if (opts.mode != SDR8) {
         scaler->p010 = [[HillsP010Processor alloc] initWithWidth:opts.width height:opts.height
-                                                    topLeft:opts.chromaLocation && !strcmp(opts.chromaLocation, "topleft")];
+                                                    topLeft:opts.chromaLocation && !strcmp(opts.chromaLocation, "topleft")
+                                                       nv12:NO];
         if (scaler->hevc) return;
         for (size_t i = 0; i < OutputSlots; ++i) {
             scaler->outputs[i] = pixels(opts.outWidth, opts.outHeight, P010, nil, opts);
+        }
+        return;
+    }
+    if (scaler->passthrough) {
+        if (useMetalNV12) {
+            scaler->p010 = [[HillsP010Processor alloc] initWithWidth:opts.width height:opts.height
+                                                        topLeft:NO nv12:YES];
         }
         return;
     }
@@ -619,6 +628,14 @@ static BOOL readInput(InputSlot *slot, uint8_t *packed, size_t frameBytes, size_
 // finishes. The fixed rings keep a slow pipe from queuing more media in RAM.
 static void submit(Upscaler *scaler, InputSlot *input, CVPixelBufferRef picture,
                    Options opts, uint64_t index, NSUInteger copies, uint64_t heldInputIndex) {
+    if (scaler->passthrough && opts.mode == SDR8) {
+        dispatch_group_async(input->scaling, scaler->writer, ^{ @autoreleasepool {
+            for (NSUInteger i = 0; i < copies; ++i) {
+                writeFrame(picture, scaler->writeScratch, opts.outWidth);
+            }
+        }});
+        return;
+    }
     dispatch_group_async(input->scaling, scaler->scaling, ^{ @autoreleasepool {
         size_t slot = scaler->nextOutput++ % OutputSlots;
         dispatch_group_t busy = scaler->outputBusy[slot];
@@ -793,10 +810,13 @@ int main(int argc, char **argv) {
         outputPeriod /= divisor;
         BOOL exactDouble = inputPeriod == 2 * outputPeriod;
 
+        BOOL passthrough = (opts.outWidth == opts.width && opts.outHeight == opts.height);
+        BOOL useMetalNV12 = (opts.mode == SDR8 && passthrough && !exactDouble);
+
         OSType processorFormat = opts.mode == SDR8 ? NV12 : P010;
         VTLowLatencyFrameInterpolationConfiguration *interpolationConfig = nil;
         VTFrameProcessor *interpolator = nil;
-        if (opts.mode == SDR8) {
+        if (opts.mode == SDR8 && !useMetalNV12) {
             if (!VTLowLatencyFrameInterpolationConfiguration.isSupported) {
                 fail(3, "VideoToolbox low-latency frame interpolation is unavailable");
             }
@@ -831,7 +851,7 @@ int main(int argc, char **argv) {
                 bitrate:opts.bitrate keyInterval:opts.keyInterval primaries:primaries(opts.mode)
                 transfer:transfer(opts.mode) matrix:matrix(opts.mode) staticSEI:staticSEI];
         }
-        initializeUpscaler(&scaler, opts);
+        initializeUpscaler(&scaler, opts, useMetalNV12);
         scaler.scaling = dispatch_queue_create("hills.scale", DISPATCH_QUEUE_SERIAL);
         scaler.writer = dispatch_queue_create("hills.write", DISPATCH_QUEUE_SERIAL);
         scaler.writeScratch = packedOut;
@@ -842,8 +862,13 @@ int main(int argc, char **argv) {
         fprintf(stderr, "jellyfin-metalfin-vt: %dx%d %u/%u -> %dx%d %u/%u using %s\n",
             opts.width, opts.height, opts.inRate.numerator, opts.inRate.denominator,
             opts.outWidth, opts.outHeight, opts.outRate.numerator, opts.outRate.denominator,
-            scaler.p010 ? "VideoToolbox bidirectional motion estimation + Metal P010 warp and edge-adaptive cubic upscale" :
-            (scaler.native ? "VideoToolbox interpolation + super-resolution" : "VideoToolbox interpolation + MetalFX Spatial"));
+            scaler.p010 ? (opts.mode == SDR8
+                ? "VideoToolbox bidirectional motion estimation + Metal NV12 warp (native resolution)"
+                : (scaler.passthrough
+                    ? "VideoToolbox bidirectional motion estimation + Metal P010 warp (native resolution)"
+                    : "VideoToolbox bidirectional motion estimation + Metal P010 warp and edge-adaptive cubic upscale")) :
+            (scaler.passthrough ? "VideoToolbox interpolation (native resolution)" :
+             (scaler.native ? "VideoToolbox interpolation + super-resolution" : "VideoToolbox interpolation + MetalFX Spatial")));
 
         if (probe) {
             probeP010(&scaler, inputs, packedIn, opts);
@@ -917,7 +942,7 @@ int main(int argc, char **argv) {
         [scaler.hevc finish];
         fprintf(stderr, "jellyfin-metalfin-vt: %llu input, %llu output, %llu interpolated\n", numInput, numOutput, numGenerated);
 
-        if (scaler.p010) fprintf(stderr, "jellyfin-metalfin-vt: %llu P010 pictures scaled\n", scaler.scaledFrames);
+        if (scaler.p010 && opts.mode != SDR8) fprintf(stderr, "jellyfin-metalfin-vt: %llu P010 pictures scaled\n", scaler.scaledFrames);
 
         [interpolator endSession];
         [scaler.native endSession];
