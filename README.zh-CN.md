@@ -24,7 +24,7 @@
 - **零整片预转码 & 秒级拖动/同页重播**：
   - 按实际 HLS 分片 GET 请求实时生成 60 帧（约 1 秒 / 1.001 秒）MPEG-TS 分片（最多 3 片连续预读），每个会话缓存上限 **3 个分片**（位于 `<JellyfinCacheDir>/metalfin-v1`），停播或空闲 3 分钟自动清理。
   - 通过鉴权入口 `/MetalFin/start/{offerId}/master.m3u8` 支持详情页同页直接重播，消除旧票据重试等待；已停播旧票据立即返回 `404`。
-  - 为缺乏库内预生成 Trickplay 的任意合规本地非 `.strm` 片源（含 `1080p`、`59.94/60 fps`、`1440p`、4K 及各类非常规宽高比/旋转片源，像素数 `<= 16.7M`，排除杜比视界 / HDR10+）按需生成 320px 宽 JPEG 拖动缩略图（每 10 秒一帧），不提前扫库生图。
+  - 为缺乏库内预生成 Trickplay 的任意合规本地非 `.strm` 片源（含 `1080p`、`59.94/60 fps`、`1440p`、4K 及各类非常规宽高比/旋转片源，像素数 `<= 16.7M`，排除杜比视界 / HDR10+）按需生成 160px 宽 JPEG 拖动缩略图（每 10 秒一帧），不提前扫库生图。
 - **安全回退原生播放**：
   - 遇到 Dolby Vision、HDR10+、隔行扫描、不支持的分辨率/帧率、色彩标签缺失/冲突、启用了字幕或仅接受 fMP4 的客户端时，自动交还 Jellyfin 原生播放路径。
 
@@ -52,16 +52,16 @@
      ```
      https://raw.githubusercontent.com/Aperops/jellyfin-plugin-metalfin/main/manifest.json
      ```
-3. 切换到 **目录（Catalog）**，在 **General** 分类下找到 **MetalFin**，点击安装 `0.5.1.0`。
+3. 切换到 **目录（Catalog）**，在 **General** 分类下找到 **MetalFin**，点击安装 `0.5.1.1`。
 4. 重启 **Jellyfin.app**。
 
 ### 方式二：手动下载 ZIP 安装
 
-1. 前往 [GitHub Releases](https://github.com/Aperops/jellyfin-plugin-metalfin/releases) 下载 `MetalFin-0.5.1.0-macos-arm64.zip`。
+1. 前往 [GitHub Releases](https://github.com/Aperops/jellyfin-plugin-metalfin/releases) 下载 `MetalFin-0.5.1.1-macos-arm64.zip`。
 2. 解压到 Jellyfin 插件目录：
    ```sh
-   mkdir -p "$HOME/Library/Application Support/jellyfin/plugins/MetalFin_0.5.1.0"
-   unzip MetalFin-0.5.1.0-macos-arm64.zip -d "$HOME/Library/Application Support/jellyfin/plugins/MetalFin_0.5.1.0"
+   mkdir -p "$HOME/Library/Application Support/jellyfin/plugins/MetalFin_0.5.1.1"
+   unzip MetalFin-0.5.1.1-macos-arm64.zip -d "$HOME/Library/Application Support/jellyfin/plugins/MetalFin_0.5.1.1"
    ```
 3. 确认 `native/jellyfin-metalfin-vt` 具有可执行权限（`chmod +x`），然后重启 **Jellyfin.app**。
 

@@ -2,6 +2,11 @@
 
 All notable changes to **MetalFin** are documented in this file.
 
+## [0.5.1.1] - 2026-12-12
+
+### Changed
+- **Lightweight `160px` On-Demand Seek Previews**: Reduced on-demand Trickplay thumbnail width from `320px` to `160px` (`160x90` for 16:9, clamping max height to `320`, advertised preview bandwidth `64 kbps`) for faster JPEG decode/transfer and smoother scrubbing without affecting pre-generated database Trickplay sheets.
+
 ## [0.5.1.0] - 2026-12-12
 
 ### Added

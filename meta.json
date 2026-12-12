@@ -6,8 +6,8 @@
   "overview": "Real-time 480p/720p upscaling, 1080p frame interpolation (60/59.94 fps), Main 10 / HDR10 enhancement, and on-demand seek previews on Apple Silicon.",
   "owner": "Aperops",
   "targetAbi": "12.4.0.0",
-  "timestamp": "2026-12-12T04:05:00Z",
-  "version": "0.5.1.0",
+  "timestamp": "2026-12-12T04:15:00Z",
+  "version": "0.5.1.1",
   "status": "Active",
   "autoUpdate": false,
   "assemblies": ["Jellyfin.Plugin.MetalFin.dll"]

@@ -5,7 +5,7 @@ namespace Jellyfin.Plugin.MetalFin.Playback;
 internal sealed partial class PlaybackSession
 {
     internal const int ThumbnailIntervalMilliseconds = 10_000;
-    internal const int PreviewWidth = 320;
+    internal const int PreviewWidth = 160;
     private const int ThumbnailCacheEntries = 48;
     private const int ThumbnailCacheBytes = 2 * 1024 * 1024;
     private const int MaxThumbnailJobs = 3;
@@ -23,7 +23,7 @@ internal sealed partial class PlaybackSession
 
     internal static int GetPreviewHeight(double width, double height)
         => Math.Clamp(2 * (int)Math.Round(PreviewWidth * height / (2 * width),
-            MidpointRounding.AwayFromZero), 2, 640);
+            MidpointRounding.AwayFromZero), 2, 320);
 
     private sealed class ThumbnailJob
     {

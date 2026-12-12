@@ -9,6 +9,14 @@
     "imageUrl": "https://raw.githubusercontent.com/Aperops/jellyfin-plugin-metalfin/main/assets/logo.png",
     "versions": [
       {
+        "version": "0.5.1.1",
+        "changelog": "Reduce on-demand Trickplay seek preview width from 320px to 160px (160x90 for 16:9, 64 kbps advertised) for lighter JPEG payloads and smoother scrubbing while preserving existing 320px database Trickplay sheets.",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://github.com/Aperops/jellyfin-plugin-metalfin/releases/download/v0.5.1.1/MetalFin-0.5.1.1-macos-arm64.zip",
+        "checksum": "44423f137c689fce2ae48338185f3b39",
+        "timestamp": "2026-12-12T04:18:00Z"
+      },
+      {
         "version": "0.5.1.0",
         "changelog": "Add real-time 1080p native-resolution 60/59.94 fps frame interpolation (including bidirectional motion estimation + Metal NV12 optical-flow warp for 23.976/24/25 fps 8-bit SDR) and enable on-demand NativeTrickplay seek previews across all eligible local library videos.",
         "targetAbi": "12.4.0.0",

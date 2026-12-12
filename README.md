@@ -23,7 +23,7 @@
 - **Zero Pre-Transcoding & Instant Seek / Replay**:
   - Generates bounded 60-frame (~1s / 1.001s) MPEG-TS segments on demand in batches of up to 3 segments, capped at **3 cached segments per session** under `<JellyfinCacheDir>/metalfin-v1`.
   - Authenticated same-page replay offer endpoint (`/MetalFin/start/{offerId}/master.m3u8`) mints fresh HLS tickets without triggering stale-URL retry delays, while retired tickets immediately return `404` and cancel encoding tasks.
-  - On-demand 320px JPEG seek thumbnails (1 per 10s interval) for any eligible local non-`.strm` stream lacking pre-generated trickplay sheets (including `1080p`, `59.94/60 fps`, `1440p`, 4K, rotated, and non-standard aspect streams, up to 16.7M pixels, excluding Dolby Vision / HDR10+).
+  - On-demand 160px JPEG seek thumbnails (1 per 10s interval) for any eligible local non-`.strm` stream lacking pre-generated trickplay sheets (including `1080p`, `59.94/60 fps`, `1440p`, 4K, rotated, and non-standard aspect streams, up to 16.7M pixels, excluding Dolby Vision / HDR10+).
 - **Safe Native Fallback**:
   - Automatically falls back to Jellyfin's standard playback path for Dolby Vision, HDR10+, interlaced video, unsupported resolutions/frame rates, inconsistent color metadata, active subtitles, or clients requiring fMP4.
 
@@ -51,16 +51,16 @@
      ```
      https://raw.githubusercontent.com/Aperops/jellyfin-plugin-metalfin/main/manifest.json
      ```
-3. Go to **Catalog**, find **MetalFin** under **General**, and click **Install** (`0.5.1.0`).
+3. Go to **Catalog**, find **MetalFin** under **General**, and click **Install** (`0.5.1.1`).
 4. Restart **Jellyfin.app**.
 
 ### Option 2: Manual ZIP Installation
 
-1. Download `MetalFin-0.5.1.0-macos-arm64.zip` from [GitHub Releases](https://github.com/Aperops/jellyfin-plugin-metalfin/releases).
+1. Download `MetalFin-0.5.1.1-macos-arm64.zip` from [GitHub Releases](https://github.com/Aperops/jellyfin-plugin-metalfin/releases).
 2. Extract the archive into your Jellyfin plugins folder:
    ```sh
-   mkdir -p "$HOME/Library/Application Support/jellyfin/plugins/MetalFin_0.5.1.0"
-   unzip MetalFin-0.5.1.0-macos-arm64.zip -d "$HOME/Library/Application Support/jellyfin/plugins/MetalFin_0.5.1.0"
+   mkdir -p "$HOME/Library/Application Support/jellyfin/plugins/MetalFin_0.5.1.1"
+   unzip MetalFin-0.5.1.1-macos-arm64.zip -d "$HOME/Library/Application Support/jellyfin/plugins/MetalFin_0.5.1.1"
    ```
 3. Confirm `native/jellyfin-metalfin-vt` is executable (`chmod +x`), then restart **Jellyfin.app**.
 

@@ -16,7 +16,7 @@ internal static class PreviewMetadata
             TileHeight = 1,
             Interval = PlaybackSession.ThumbnailIntervalMilliseconds,
             ThumbnailCount = checked((int)((runtimeTicks + IntervalTicks - 1) / IntervalTicks)),
-            Bandwidth = 128_000
+            Bandwidth = 64_000
         };
     }
 }

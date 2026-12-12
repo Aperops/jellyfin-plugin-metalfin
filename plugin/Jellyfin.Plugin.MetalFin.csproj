@@ -4,7 +4,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
-    <Version>0.5.1.0</Version>
+    <Version>0.5.1.1</Version>
     <JellyfinAssemblyPath Condition="'$(JellyfinAssemblyPath)' == ''">/Applications/Jellyfin.app/Contents/MacOS</JellyfinAssemblyPath>
   </PropertyGroup>
   <ItemGroup>
